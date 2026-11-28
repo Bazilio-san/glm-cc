@@ -1,6 +1,6 @@
 {
   "name": "@bazilio-san/glm-cc",
-  "version": "1.0.24",
+  "version": "1.0.25",
   "description": "CLI tool for running claude with custom GLM configuration",
   "bin": {
     "glm": "bin/glm.cmd"

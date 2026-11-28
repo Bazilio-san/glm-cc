@@ -12,6 +12,10 @@ rem   cmd  : `:;` = malformed label, skipped silently
 rem -------------------------------------------------------------------------
 
 setlocal DisableDelayedExpansion
+if "%~2"=="" (
+  if "%~1"=="-V" goto version
+  if "%~1"=="--version" goto version
+)
 set "GLM_ARGS=%*"
 
 rem --- glm-specific flags are delegated to the node helper ----------------
@@ -40,4 +44,10 @@ exit /b %errorlevel%
 
 :config
 node "%~dp0glm-config.js" %*
+exit /b %errorlevel%
+
+:version
+node "%~dp0glm-config.js" --version
+if errorlevel 1 exit /b %errorlevel%
+claude --version
 exit /b %errorlevel%

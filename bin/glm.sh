@@ -16,6 +16,11 @@ GLM_BIN_DIR="$(cd "$(dirname "$_glm_real")" && pwd)"
 
 GLM_ENV_FILE="${HOME}/.glm-claude-code.env"
 
+if [[ $# -eq 1 && ( $1 == -V || $1 == --version ) ]]; then
+  node "${GLM_BIN_DIR}/glm-config.js" --version
+  exec claude --version
+fi
+
 # --- glm-specific flags delegate to the node helper -----------------------
 case " $* " in
   *" --glm-config "*|*" -c "*|*" --glm-show "*|*" --glm-doctor "*|*" --glm-version "*|*" --glm-help "*)

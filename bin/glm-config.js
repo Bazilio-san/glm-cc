@@ -30,6 +30,7 @@ function printHelp () {
   write(c.gray('  Runs Claude Code against a GLM-compatible API endpoint.'));
   write('');
   write(c.bold('glm-specific flags'));
+  write(`  ${'-V, --version'.padEnd(20)} print the glm-cc and Claude Code versions`);
   write(`  ${'-c, --glm-config'.padEnd(20)} open the configuration menu`);
   write(`  ${'--glm-show'.padEnd(20)} print the current settings`);
   write(`  ${'--glm-doctor'.padEnd(20)} check the key, the endpoint and the models`);
@@ -49,6 +50,11 @@ function printHelp () {
 async function main () {
   const args = process.argv.slice(2);
   const has = (flag) => args.includes(flag);
+
+  if (args.length === 1 && has('--version')) {
+    write(`glm-cc v${pkg.version}`);
+    return 0;
+  }
 
   if (has('--glm-version')) {
     write(`glm v${pkg.version}`);

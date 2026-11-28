@@ -17,7 +17,7 @@ No runtime dependencies — the package is plain Node.js plus two shell scripts.
 
 ## Usage
 
-All arguments are passed through to `claude`, so you can use `glm` as a drop-in
+Most arguments are passed through to `claude`, so you can use `glm` as a drop-in
 replacement:
 
 ```bash
@@ -25,13 +25,13 @@ glm                        # launch claude interactively
 glm -h                     # claude -h
 glm plugin -h              # claude plugin -h
 glm -p "hello"             # claude -p "hello"
-glm --version              # claude --version
 glm mcp serve              # claude mcp serve
 ```
 
 ### glm-specific commands
 
 ```bash
+glm -V                     # print the glm-cc and Claude Code versions (alias: --version)
 glm -c                     # configuration menu (alias: --glm-config)
 glm --glm-show             # print the current settings
 glm --glm-doctor           # check the key, the endpoint and the models
