@@ -57,23 +57,18 @@ Running `glm -c` opens an arrow-key menu that can:
   matching auto-compact threshold are derived from the model, not typed in.
 - **Tune the advanced settings** — request timeout, non-essential traffic,
   auto-compact window.
-- **Run a health check** — configuration files, `claude` and `git` on PATH, key
+- **Run a health check** — configuration file, `claude` and `git` on PATH, key
   validity, whether the selected models exist on the server, and whether
   anything else on the machine would override what glm exports.
-- **Remove the glm configuration** — deletes glm's own two files and nothing
-  else.
+- **Remove the glm configuration** — deletes glm's configuration file.
 
 The first `glm` run starts the same wizard automatically when no configuration
 exists yet.
 
-### Files
+### Configuration file
 
-glm owns exactly two files and modifies nothing else:
-
-| File | Purpose |
-| --- | --- |
-| `~/.glm-claude-code.json` | source of truth, edited through `glm -c` |
-| `~/.glm-claude-code.env` | flat `KEY=VALUE` sidecar read by the launcher at every start |
+`glm -c` saves settings in `~/.glm-claude-code.env`. The launcher reads the
+same file, one literal `KEY=VALUE` pair per line.
 
 **Claude Code's own configuration is never written to.** `~/.claude/settings.json`
 and `~/.claude.json` are left alone; the health check reads `settings.json` only
@@ -107,3 +102,4 @@ those.
 ## License
 
 MIT
+

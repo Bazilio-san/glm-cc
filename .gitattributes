@@ -1,0 +1,2 @@
+bin/glm.cmd text eol=crlf
+bin/glm.sh text eol=lf

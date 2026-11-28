@@ -33,9 +33,11 @@ if [ ! -f "$GLM_ENV_FILE" ]; then
 fi
 
 # --- Load env vars and tail-call claude -----------------------------------
-set -a
-# shellcheck disable=SC1090
-. "$GLM_ENV_FILE"
-set +a
+while IFS= read -r line || [[ -n "$line" ]]; do
+  line=${line%$'\r'}
+  if [[ $line =~ ^[A-Za-z_][A-Za-z0-9_]*= ]]; then
+    export "$line"
+  fi
+done < "$GLM_ENV_FILE"
 
 exec claude "$@"

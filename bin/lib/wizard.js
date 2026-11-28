@@ -1,7 +1,6 @@
 // Interactive screens for `glm -c`.
 //
-// Everything here writes to ~/.glm-claude-code.json and ~/.glm-claude-code.env
-// and to nothing else. Claude Code's own configuration is only ever read, and
+// Settings are stored in ~/.glm-claude-code.env. Claude Code's own configuration is only ever read, and
 // only by the health check, which reports conflicts instead of fixing them.
 
 import { spawnSync } from 'node:child_process';
@@ -11,7 +10,6 @@ import path from 'node:path';
 
 import {
   ENV_PATH,
-  JSON_PATH,
   FIELDS,
   DEFAULTS,
   effective,
@@ -19,7 +17,6 @@ import {
   load,
   maskSecret,
   missingKeys,
-  removeAll,
   save,
 } from './config.js';
 import { listModels, validateApiKey } from './api.js';
@@ -85,8 +82,7 @@ function printStatus (config) {
   write(`  ${c.gray('Telemetry   :')} ${values.CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC === '1' ? 'non-essential traffic off' : 'left at the Claude Code default'}`);
   write(`  ${c.gray('Compact at  :')} ${formatTokens(values.CLAUDE_CODE_AUTO_COMPACT_WINDOW)} tokens`);
   write('');
-  write(c.gray(`  Files: ${JSON_PATH}`));
-  write(c.gray(`         ${ENV_PATH}`));
+  write(c.gray(`  File: ${ENV_PATH}`));
   write('');
 }
 
@@ -95,7 +91,6 @@ export function showConfig () {
   const values = effective(config);
   write('');
   write(c.bold('glm configuration'));
-  write(c.gray(`  ${JSON_PATH}`));
   write(c.gray(`  ${ENV_PATH}`));
   write('');
   for (const field of FIELDS) {
@@ -467,11 +462,9 @@ export async function runDoctor () {
   const results = [];
   const add = (name, passed, message) => results.push({ name, passed, message });
 
-  const check = spinner('Checking configuration files…');
-  add('Configuration files', fs.existsSync(JSON_PATH) && fs.existsSync(ENV_PATH),
-    fs.existsSync(JSON_PATH) && fs.existsSync(ENV_PATH)
-      ? undefined
-      : 'One of the two files is missing — run `glm -c` to regenerate them');
+  const check = spinner('Checking the configuration file…');
+  const hasConfig = fs.existsSync(ENV_PATH);
+  add('Configuration file', hasConfig, hasConfig ? undefined : 'Run `glm -c` to create it');
 
   const complete = isComplete(config);
   add('Required settings', complete, complete ? undefined : `Missing: ${missingKeys(config).join(', ')}`);
@@ -558,7 +551,7 @@ export async function runSetup (version, { reason } = {}) {
     write('');
   }
   write(c.gray('  Three questions: which server, which key, which models.'));
-  write(c.gray(`  Answers are stored in ${JSON_PATH}`));
+  write(c.gray(`  Answers are stored in ${ENV_PATH}`));
   write(c.gray('  Claude Code\'s own configuration is left untouched.'));
   write('');
 
@@ -693,16 +686,12 @@ export async function runMainMenu (version) {
 
     if (action === 'remove') {
       header(version, 'Remove the glm configuration');
-      write(c.gray('  This deletes both glm files. Claude Code and its own settings stay as they are.'));
-      write(c.gray(`    ${JSON_PATH}`));
       write(c.gray(`    ${ENV_PATH}`));
       write('');
-      const sure = await confirm({ message: 'Delete them?', defaultValue: false });
+      const sure = await confirm({ message: 'Delete this configuration file?', defaultValue: false });
       if (sure) {
-        const removed = removeAll();
+        fs.rmSync(ENV_PATH, { force: true });
         write('');
-        if (removed.length === 0) write(c.gray('  Nothing to delete.'));
-        else removed.forEach(file => write(c.green(`  Deleted ${file}`)));
         write(c.gray('  The next `glm` run will ask you to set things up again.'));
         config = {};
       }

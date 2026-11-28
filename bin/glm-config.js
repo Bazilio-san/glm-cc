@@ -7,8 +7,7 @@
 //   glm --glm-doctor        → health check
 //   glm --glm-version       → print the glm version
 //   glm --glm-help          → list the glm-specific flags
-// Or internally by glm.cmd / glm.sh on first launch (--setup) to create
-// ~/.glm-claude-code.env from ~/.glm-claude-code.json.
+// Or internally by the launchers for first-time setup.
 //
 // CRITICAL: this Node process must NOT stay alive while `claude` runs. glm's
 // entry point is a shell script that sets the environment variables and then
@@ -18,7 +17,7 @@
 
 import { createRequire } from 'node:module';
 
-import { ENV_PATH, JSON_PATH, isComplete, missingKeys, refreshEnv, load } from './lib/config.js';
+import { ENV_PATH, isComplete, missingKeys, load } from './lib/config.js';
 import { runDoctor, runMainMenu, runSetup, showConfig } from './lib/wizard.js';
 import { c, write } from './lib/ui.js';
 
@@ -41,8 +40,7 @@ function printHelp () {
   write(c.gray('  so `glm -p "hello"` and `glm mcp serve` behave as usual.'));
   write(c.gray('  Note that -c is taken by glm and never reaches claude.'));
   write('');
-  write(c.bold('Files glm owns'));
-  write(c.gray(`  ${JSON_PATH}`));
+  write(c.bold('Configuration file'));
   write(c.gray(`  ${ENV_PATH}`));
   write(c.gray('  Claude Code\'s own configuration is never modified.'));
   write('');
@@ -73,14 +71,8 @@ async function main () {
   }
 
   if (has('--setup')) {
-    // Called by glm.cmd / glm.sh when ~/.glm-claude-code.env is missing.
-    // A complete JSON just needs the sidecar rewritten; anything else means
-    // the user has to answer the setup questions.
     const config = load();
-    if (isComplete(config)) {
-      refreshEnv();
-      return 0;
-    }
+    if (isComplete(config)) return 0;
     const reason = Object.keys(config).length === 0
       ? 'No glm configuration found yet.'
       : `Some settings are missing: ${missingKeys(config).join(', ')}`;
