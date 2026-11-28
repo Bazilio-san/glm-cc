@@ -50,6 +50,7 @@ export function modelsUrlFor (baseUrl) {
 
 /** Known model id -> context window in tokens. */
 export const MODEL_CONTEXT_WINDOWS = {
+  'glm-5.4': 1_048_576,
   'glm-5.3-flash': 1_048_576,
   'glm-5.3': 1_048_576,
   'glm-5.2': 1_048_576,

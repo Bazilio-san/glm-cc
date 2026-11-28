@@ -37,14 +37,14 @@ export const FIELDS = [
     key: 'ANTHROPIC_DEFAULT_SONNET_MODEL',
     label: 'Main model (Sonnet slot)',
     describe: 'Model used for ordinary work',
-    default: 'glm-5.3[1m]',
+    default: 'glm-5.4[1m]',
     required: true,
   },
   {
     key: 'ANTHROPIC_DEFAULT_OPUS_MODEL',
     label: 'Main model (Opus slot)',
     describe: 'Model used when Claude Code asks for its strongest model',
-    default: 'glm-5.3[1m]',
+    default: 'glm-5.4[1m]',
     required: true,
   },
   {
